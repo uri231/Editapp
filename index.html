@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>עורך ודוחס תמונות</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-hover: #059669;
+      --border: #334155;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px 14px 60px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #60a5fa;
+      margin: 18px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
+    }
+
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #e2e8f0;
+    }
+
+    .range-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .range-val {
+      color: var(--muted);
+      font-size: 0.82rem;
+      direction: ltr;
+    }
+
+    input[type="file"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+      color: var(--text);
+    }
+
+    .btn-secondary {
+      background: #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .btn-reset {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .btn-reset:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .stat-saved {
+      color: #34d399;
+    }
+
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 380px;
+      background: #0b1120;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 68vh;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .placeholder {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 20px;
+    }
+
+    .placeholder span {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .dim-info {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      direction: ltr;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>עורך ודוחס תמונות</h1>
+      <p>שנה גודל, ערוך פילטרים והורד במשקל קטן יותר — הכל מקומית בדפדפן בלי להעלות לשרת</p>
+    </header>
+
+    <div class="layout">
+      <div class="card">
+        <div class="section-title">1. העלאת תמונה</div>
+        <div class="control-group">
+          <input type="file" id="imageInput" accept="image/*" />
+        </div>
+
+        <div class="section-title">2. דחיסה ורזולוציה</div>
+        <div class="row control-group">
+          <div>
+            <label for="formatSelect">פורמט</label>
+            <select id="formatSelect">
+              <option value="image/webp">WebP (מומלץ)</option>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/png">PNG (ללא איבוד)</option>
+            </select>
+          </div>
+          <div>
+            <label for="widthInput">רוחב (px)</label>
+            <input type="number" id="widthInput" min="50" max="8000" placeholder="מקורי" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="range-header">
+            <label for="qualityInput">איכות דחיסה</label>
+            <span class="range-val" id="qualityVal">80%</span>
+          </div>
+          <input type="range" id="qualityInput" min="5" max="100" value="80" />
+        </div>
+
+        <div class="section-title">3. עריכה ופילטרים</div>
+        <div class="control-group">
+          <div class="range-header">
+            <label for="brightness">בהירות</label>
+            <span class="range-val" id="brightnessVal">100%</span>
+          </div>
+          <input type="range" id="brightness" min="0" max="200" value="100" />
+        </div>
+
+        <div class="control-group">
+          <div class="range-header">
+            <label for="contrast">ניגודיות</label>
+            <span class="range-val" id="contrastVal">100%</span>
+          </div>
+          <input type="range" id="contrast" min="0" max="200" value="100" />
+        </div>
+
+        <div class="control-group">
+          <div class="range-header">
+            <label for="saturate">רוויה (0% = שחור-לבן)</label>
+            <span class="range-val" id="saturateVal">100%</span>
+          </div>
+          <input type="range" id="saturate" min="0" max="200" value="100" />
+        </div>
+
+        <div class="control-group">
+          <div class="range-header">
+            <label for="blur">טשטוש</label>
+            <span class="range-val" id="blurVal">0px</span>
+          </div>
+          <input type="range" id="blur" min="0" max="15" step="0.5" value="0" />
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="rotateBtn" disabled>↻ סובב 90°</button>
+          <button type="button" class="btn-secondary" id="flipHBtn" disabled>⇄ הפוך</button>
+          <button type="button" class="btn-secondary" id="flipVBtn" disabled>⇅ הפוך</button>
+        </div>
+
+        <button type="button" class="btn-reset" id="resetBtn" disabled>אפס עריכה</button>
+        <button type="button" class="btn-success" id="downloadBtn" disabled>הורד תמונה מעובדת</button>
+      </div>
+
+      <div class="card">
+        <div class="stats-bar">
+          <div class="stat-box">
+            <div class="stat-label">משקל מקורי</div>
+            <div class="stat-value" id="origSize">-</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">משקל חדש</div>
+            <div class="stat-value" id="newSize">-</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">חיסכון</div>
+            <div class="stat-value stat-saved" id="savedPct">-</div>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <div class="placeholder" id="placeholder">
+            <span>🗜️</span>
+            העלה תמונה בצד כדי להתחיל לערוך ולדחוס
+          </div>
+          <canvas id="canvas"></canvas>
+          <div class="dim-info" id="dimInfo"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const imageInput = document.getElementById("imageInput");
+    const formatSelect = document.getElementById("formatSelect");
+    const widthInput = document.getElementById("widthInput");
+    const qualityInput = document.getElementById("qualityInput");
+    const qualityVal = document.getElementById("qualityVal");
+
+    const brightness = document.getElementById("brightness");
+    const contrast = document.getElementById("contrast");
+    const saturate = document.getElementById("saturate");
+    const blur = document.getElementById("blur");
+
+    const brightnessVal = document.getElementById("brightnessVal");
+    const contrastVal = document.getElementById("contrastVal");
+    const saturateVal = document.getElementById("saturateVal");
+    const blurVal = document.getElementById("blurVal");
+
+    const rotateBtn = document.getElementById("rotateBtn");
+    const flipHBtn = document.getElementById("flipHBtn");
+    const flipVBtn = document.getElementById("flipVBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    const origSizeEl = document.getElementById("origSize");
+    const newSizeEl = document.getElementById("newSize");
+    const savedPctEl = document.getElementById("savedPct");
+    const dimInfo = document.getElementById("dimInfo");
+    const placeholder = document.getElementById("placeholder");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    let originalImg = null;
+    let originalBytes = 0;
+    let originalName = "image";
+    let rotation = 0;
+    let flipH = 1;
+    let flipV = 1;
+    let currentBlob = null;
+
+    function formatBytes(bytes) {
+      if (bytes === 0) return "0 KB";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    imageInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      originalBytes = file.size;
+      originalName = file.name.replace(/\.[^/.]+$/, "");
+      origSizeEl.textContent = formatBytes(originalBytes);
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          originalImg = img;
+          rotation = 0;
+          flipH = 1;
+          flipV = 1;
+          widthInput.value = img.width;
+          placeholder.style.display = "none";
+          canvas.style.display = "block";
+          [rotateBtn, flipHBtn, flipVBtn, resetBtn, downloadBtn].forEach(b => b.disabled = false);
+          renderImage();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function renderImage() {
+      if (!originalImg) return;
+
+      const isRotated = rotation % 180 !== 0;
+      const targetWidth = Math.max(50, Number(widthInput.value) || originalImg.width);
+      const scale = targetWidth / originalImg.width;
+      const drawW = Math.round(originalImg.width * scale);
+      const drawH = Math.round(originalImg.height * scale);
+
+      canvas.width = isRotated ? drawH : drawW;
+      canvas.height = isRotated ? drawW : drawH;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+
+      ctx.filter = `brightness(${brightness.value}%) contrast(${contrast.value}%) saturate(${saturate.value}%) blur(${blur.value}px)`;
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((rotation * Math.PI) / 180);
+      ctx.scale(flipH, flipV);
+      ctx.drawImage(originalImg, -drawW / 2, -drawH / 2, drawW, drawH);
+
+      ctx.restore();
+
+      dimInfo.textContent = `${canvas.width} × ${canvas.height} px`;
+
+      const format = formatSelect.value;
+      const quality = Number(qualityInput.value) / 100;
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        currentBlob = blob;
+        newSizeEl.textContent = formatBytes(blob.size);
+        const saved = ((originalBytes - blob.size) / originalBytes) * 100;
+        if (saved >= 0) {
+          savedPctEl.textContent = `-${saved.toFixed(1)}%`;
+          savedPctEl.style.color = "#34d399";
+        } else {
+          savedPctEl.textContent = `+${Math.abs(saved).toFixed(1)}%`;
+          savedPctEl.style.color = "#f87171";
+        }
+      }, format, quality);
+    }
+
+    qualityInput.addEventListener("input", () => {
+      qualityVal.textContent = `${qualityInput.value}%`;
+      renderImage();
+    });
+
+    brightness.addEventListener("input", () => {
+      brightnessVal.textContent = `${brightness.value}%`;
+      renderImage();
+    });
+
+    contrast.addEventListener("input", () => {
+      contrastVal.textContent = `${contrast.value}%`;
+      renderImage();
+    });
+
+    saturate.addEventListener("input", () => {
+      saturateVal.textContent = `${saturate.value}%`;
+      renderImage();
+    });
+
+    blur.addEventListener("input", () => {
+      blurVal.textContent = `${blur.value}px`;
+      renderImage();
+    });
+
+    formatSelect.addEventListener("change", () => {
+      qualityInput.disabled = formatSelect.value === "image/png";
+      renderImage();
+    });
+
+    widthInput.addEventListener("input", renderImage);
+
+    rotateBtn.addEventListener("click", () => {
+      rotation = (rotation + 90) % 360;
+      renderImage();
+    });
+
+    flipHBtn.addEventListener("click", () => {
+      flipH *= -1;
+      renderImage();
+    });
+
+    flipVBtn.addEventListener("click", () => {
+      flipV *= -1;
+      renderImage();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (!originalImg) return;
+      rotation = 0;
+      flipH = 1;
+      flipV = 1;
+      widthInput.value = originalImg.width;
+      brightness.value = 100;
+      contrast.value = 100;
+      saturate.value = 100;
+      blur.value = 0;
+      qualityInput.value = 80;
+      brightnessVal.textContent = "100%";
+      contrastVal.textContent = "100%";
+      saturateVal.textContent = "100%";
+      blurVal.textContent = "0px";
+      qualityVal.textContent = "80%";
+      renderImage();
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!currentBlob) return;
+      const ext = formatSelect.value.split("/")[1];
+      const url = URL.createObjectURL(currentBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${originalName}-edited.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
